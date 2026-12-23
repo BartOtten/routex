@@ -107,8 +107,8 @@ if Code.ensure_loaded?(Gettext) do
       uniq_segments =
         routes
         |> Enum.filter(is_original_fn)
-        |> Enum.map(&Path.split(&1.path))
-        |> List.flatten()
+        # The path is already translated, the origin is not
+        |> Enum.flat_map(&(&1 |> Attrs.get!(:__origin__) |> Path.split()))
         |> Enum.uniq()
 
       prelude =

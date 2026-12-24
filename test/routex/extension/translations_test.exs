@@ -83,13 +83,24 @@ defmodule Routex.Extension.TranslationsTest do
       [
         %Route{
           path: "/producten/:id",
-          private: %{routex: %{__branch__: [0, 1], locale: "nl"}}
+          private: %{routex: %{__branch__: [0, 1], __origin__: "/products/:id", locale: "nl"}}
         },
         %Route{
           path: "/products/:id",
-          private: %{routex: %{__branch__: [0, 0], locale: "en"}}
+          private: %{routex: %{__branch__: [0, 0], __origin__: "/products/:id", locale: "en"}}
         }
       ]
+
+    ast = Translations.create_helpers(routes, RtxBackend, __ENV__)
+    assert Macro.to_string(ast) =~ "products"
+    refute Macro.to_string(ast) =~ "producten"
+  end
+
+  test "should create Gettext triggers for the original segments when the first branch is translated" do
+    route = route(%{__branch__: [0, 0], __origin__: "/products/:id", locale: "nl"})
+
+    assert [%Route{path: "/producten/:id"}] =
+             routes = Translations.transform([route], RtxBackend, nil)
 
     ast = Translations.create_helpers(routes, RtxBackend, __ENV__)
     assert Macro.to_string(ast) =~ "products"

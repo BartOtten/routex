@@ -44,7 +44,7 @@ defmodule Routex.Extension.Localize.Phoenix.Parser do
   @spec parse_locale_with_quality(String.t()) :: T.locale_entry() | nil
   defp parse_locale_with_quality(locale_string) do
     case locale_string_to_list(locale_string) do
-      [locale, "q=" <> quality | _rest] ->
+      [locale, <<q, "=", quality::binary>> | _rest] when q in [?q, ?Q] ->
         parse_with_explicit_quality(locale, quality)
 
       [locale] ->
@@ -52,6 +52,9 @@ defmodule Routex.Extension.Localize.Phoenix.Parser do
           nil -> nil
           locale -> Map.put(locale, :quality, @default_quality)
         end
+
+      _malformed ->
+        nil
     end
   end
 

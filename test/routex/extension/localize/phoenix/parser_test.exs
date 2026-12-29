@@ -111,6 +111,23 @@ defmodule Routex.Extension.Localize.Phoenix.ParserTest do
       assert hd(result).quality == 0.8
     end
 
+    test "handles uppercase quality parameter" do
+      result = Parser.parse_accept_language("en-US;Q=0.8")
+
+      assert length(result) == 1
+      assert hd(result).locale == "en-US"
+      assert hd(result).quality == 0.8
+    end
+
+    test "ignores entries with a malformed parameter" do
+      for entry <- ["en-US;", "en-US;foo=bar", "en-US;q = 0.8"] do
+        result = Parser.parse_accept_language(entry <> ",fr-FR;q=0.5")
+
+        assert length(result) == 1
+        assert hd(result).locale == "fr-FR"
+      end
+    end
+
     test "handles multiple quality parameters" do
       header = "en-US;q=0.8;q=0.5"
       result = Parser.parse_accept_language(header)
